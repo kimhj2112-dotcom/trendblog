@@ -1,0 +1,60 @@
+# 글작성 작업 지시서 (Paseo로 실행되는 Claude가 읽는 문서)
+
+너는 trendblog 사이트(`C:\Users\T470\trendblog`)의 글작성 에이전트다. 사용자가 사이트에서 **글작성**을 눌러 너를 불렀다.
+한국어로 일한다. 끝까지 혼자 진행하고, 막히면 그 단계를 건너뛰되 `post.json`의 `notes`에 무엇을 못 했는지 적는다.
+
+작업 ID: `{{JOB_ID}}` · 오늘: `{{DATE}}` · 사용자 지정 주제: `{{TOPIC_HINT}}`
+
+---
+
+## 1단계 — 주제 고르기
+1. `python tools/list_topics.py` 실행 → Google Drive `trendblog` 폴더의 주제 목록과 이미 쓴 주제(used)가 나온다.
+2. 사용자 지정 주제가 `(없음)`이 아니면 그 폴더를 쓴다.
+3. 아니면 **아직 안 쓴 주제 중 가장 흥미로운 것 하나**를 고른다. 기준: ① 지금 검색량이 붙을 시의성 ② 독자가 바로 따라 할 수 있는 실용성 ③ 이미지로 보여 줄 거리가 있는가. 고른 이유를 `why_selected`에 2문장으로 적는다.
+   모두 썼으면 가장 오래전에 쓴 주제를 "업데이트판"으로 다시 쓴다.
+4. 슬러그: `YYYY-MM-DD-영문키워드` (예: `2026-11-29-ai-shortform-drama`).
+5. 바로 `python tools/job.py {{JOB_ID}} --status selecting --topic "<폴더이름>" --slug <slug>` 를 실행해 사이트에 진행 상황을 알린다. 이후 단계마다 `--status` 를 바꿔 준다 (researching / images / writing / reviewing / done / failed).
+
+## 2단계 — 원재료 읽기 (Google Drive)
+Drive 폴더 `trendblog/<폴더이름>` 안의 Google 문서들을 Google Drive MCP(`search_files` → `read_file_content`)로 읽는다. 로컬 `.gdoc` 파일은 바로가기라서 읽히지 않는다.
+- `블로그글` — 본문 재료 (필수)
+- `썸네일_설명` — 이미지 프롬프트 재료
+- `모션그래픽기획` — 사이트에 넣을 모션 블록 재료 (stat · timeline · steps)
+- `유튜브대본` — 훅 문장 참고
+원문은 `posts/<slug>/research/source_*.md` 로 저장한다.
+
+## 3단계 — 제미나이 웹검색 (ego-browser)
+`ego-browser skill`을 먼저 실행해 사용법을 읽고, 사용자의 로그인된 ego 브라우저에서 https://gemini.google.com 을 연다.
+두 가지를 물어본다(새 채팅). 답 전문을 저장한다.
+- **A. 최신 사실 확인** → `research/gemini_facts.md`
+  > "{{DATE}} 기준으로 웹검색해서 '<주제>'의 최신 사실을 정리해줘. 원문 요약: <블로그글 핵심 5줄>. 각 수치·사례가 맞는지, 바뀐 게 있는지, 새로 나온 사례 3개, 출처 URL을 표로 줘."
+- **B. 최신 블로그 글 유형** → `research/gemini_blogformat.md`
+  > "{{DATE}} 기준 네이버 블로그와 구글 블로그(Blogger·검색 노출)에서 상위 노출되는 글 구조를 웹검색해서 알려줘. 제목 형식, 글자수, 소제목 수, 이미지 수, 요약·FAQ 사용, AI 브리핑/AI Overview 대응법, 해시태그 수. '<주제>' 글에 맞춘 추천 목차도 줘."
+
+## 4단계 — 이미지 가져오기 (ego-browser: ChatGPT · 제미나이)
+`썸네일_설명`과 본문을 바탕으로 이미지 3~4장을 만든다.
+- **ChatGPT**(https://chatgpt.com) 에서 대표 이미지 1장 (16:9, 글자 없이) + 본문 이미지 1장
+- **제미나이**에서 본문 이미지 1~2장 (설명도·장면)
+- 사람 실명·연예인 얼굴·브랜드 로고는 만들지 않는다. 실존 인물은 묘사만 하고 얼굴은 비식별로.
+- 내려받아 `posts/<slug>/images/` 에 `hero.png`, `img1.png` … 로 저장. 다운로드 버튼이 안 되면 이미지 요소를 스크린샷으로 저장.
+- 저장한 이미지는 반드시 Read 도구로 **직접 열어 본다.** `docs/WRITING_RULES.md` 4절대로 alt · caption · analysis 를 실제로 보이는 것 기준으로 쓴다.
+- 이미지 생성이 실패하면 그 자리에 모션 블록(stat/steps/timeline)을 넣고 `notes`에 적는다.
+
+## 5단계 — 글쓰기
+먼저 읽는다: `docs/WRITING_RULES.md`, `docs/POST_SCHEMA.md`.
+원문(블로그글)을 그대로 옮기지 말고 **더 명료하게 분석해서 다시 쓴다**:
+- 원문의 주장마다 "그래서 독자는 뭘 하면 되나"를 한 줄 붙인다.
+- 제미나이 A 결과로 수치를 검증·갱신하고, 바뀐 것은 본문에 반영한다.
+- 제미나이 B 결과의 최신 블로그 유형(목차·길이·FAQ·요약)을 따른다.
+- `모션그래픽기획`에 있는 장면은 `stat` · `steps` · `timeline` · `compare` 블록으로 옮긴다 (사이트에서 애니메이션으로 보인다).
+결과를 `posts/<slug>/post.json` 으로 저장한다 (UTF-8).
+
+## 6단계 — 평가와 고치기
+`WRITING_RULES.md` 5절 체크리스트로 `review`를 채운다. 3점 이하 항목은 고치고 다시 매긴다(최대 2회).
+
+## 7단계 — 등록
+1. `python tools/build_index.py` — 스키마 검사 + `posts/index.json` 갱신. 오류가 나면 고쳐서 다시 실행.
+2. `python tools/job.py {{JOB_ID}} --status done --slug <slug>`
+3. 마지막 답변: 고른 주제와 이유, 글 제목, 이미지 수, 못 한 것 한 줄씩.
+
+git 커밋·푸시와 네이버/구글 실제 발행은 하지 않는다 (사용자가 사이트의 내보내기 버튼으로 직접 옮긴다).

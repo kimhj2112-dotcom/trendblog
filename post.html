@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>trendblog</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="dot"></span>trendblog</a>
+    <nav><a href="./#posts">← 글 목록</a></nav>
+  </header>
+
+  <main class="wrap">
+    <div class="article-hero reveal" id="head"></div>
+    <div class="hero-img reveal" id="heroImg"></div>
+    <div class="layout">
+      <div>
+        <div class="mobile-export" id="mobileExport"></div>
+        <article id="article"></article>
+      </div>
+      <aside class="side">
+        <div class="panel" id="exportPanel">
+          <h4>블로그로 옮기기</h4>
+          <button class="btn btn-naver" data-x="naver-auto">🚀 네이버에 자동 입력 <small>ego · 발행 전 멈춤</small></button>
+          <button class="btn" data-x="naver-guide">🧭 네이버 단계별 올리기</button>
+          <div class="naver-status" id="naverStatus" hidden></div>
+          <button class="btn" data-x="naver">🟢 네이버용 본문만 복사 (서식)</button>
+          <button class="btn" data-x="blogger">🔵 구글 블로거 HTML 복사</button>
+          <button class="btn" data-x="md">📝 마크다운 내려받기</button>
+          <button class="btn" data-x="tags">#️⃣ 해시태그 복사</button>
+          <button class="btn" data-x="images">🖼 이미지 모두 내려받기</button>
+          <div class="hint" style="margin-top:6px">자동 입력은 ego 브라우저(네이버 로그인)로 제목 · 본문 · 사진까지 넣고 발행 직전에 멈춥니다.</div>
+        </div>
+        <div class="panel toc" id="toc"><h4>목차</h4></div>
+        <div class="panel" id="sidePanel"></div>
+      </aside>
+    </div>
+  </main>
+  <footer>trendblog</footer>
+  <dialog class="nv" id="naverGuide" aria-labelledby="nvTitle">
+    <div class="nv-head">
+      <h3 id="nvTitle">네이버 블로그에 올리기</h3>
+      <div class="nv-bar"><i id="nvBar"></i></div>
+      <button class="nv-close" data-x="naver-close" aria-label="닫기">✕</button>
+    </div>
+    <ol class="nv-steps" id="nvSteps"></ol>
+  </dialog>
+  <div class="toast" id="toast"></div>
+  <script src="assets/post.js"></script>
+</body>
+</html>
