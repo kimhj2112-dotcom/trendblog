@@ -31,14 +31,17 @@ Drive 폴더 `trendblog/<폴더이름>` 안의 Google 문서들을 Google Drive 
 - **B. 최신 블로그 글 유형** → `research/gemini_blogformat.md`
   > "{{DATE}} 기준 네이버 블로그와 구글 블로그(Blogger·검색 노출)에서 상위 노출되는 글 구조를 웹검색해서 알려줘. 제목 형식, 글자수, 소제목 수, 이미지 수, 요약·FAQ 사용, AI 브리핑/AI Overview 대응법, 해시태그 수. '<주제>' 글에 맞춘 추천 목차도 줘."
 
-## 4단계 — 이미지 가져오기 (ego-browser: ChatGPT · 제미나이)
-`썸네일_설명`과 본문을 바탕으로 이미지 3~4장을 만든다.
+## 4단계 — 이미지 가져오기 (ego-browser: ChatGPT · 제미나이 / 대체: 메타 AI · Pexels)
+`썸네일_설명`과 본문을 바탕으로 이미지를 **최소 4장(대표 1 + 본문 3)** 확보한다. 세부 규칙은 `docs/WRITING_RULES.md` 4-1절을 먼저 읽고 따른다.
 - **ChatGPT**(https://chatgpt.com) 에서 대표 이미지 1장 (16:9, 글자 없이) + 본문 이미지 1장
-- **제미나이**에서 본문 이미지 1~2장 (설명도·장면)
+- **제미나이**(https://gemini.google.com) 에서 본문 이미지 2장 (설명도·장면)
+- **ChatGPT 사용량이 끝났으면**(한도 안내·2회 연속 실패) ChatGPT 몫 2장을 **메타 AI**(https://www.meta.ai, 생성 이미지) 또는 **Pexels**(https://www.pexels.com, 실사 사진)에서 받는다. 실제 사물·장소는 Pexels, 개념·일러스트는 메타 AI. 대표 이미지도 같은 방식으로 대체한다.
+- 합계가 4장 미만이면 남은 서비스(제미나이 → 메타 AI → Pexels)로 4장이 될 때까지 채운다.
 - 사람 실명·연예인 얼굴·브랜드 로고는 만들지 않는다. 실존 인물은 묘사만 하고 얼굴은 비식별로.
 - 내려받아 `posts/<slug>/images/` 에 `hero.png`, `img1.png` … 로 저장. 다운로드 버튼이 안 되면 이미지 요소를 스크린샷으로 저장.
 - 저장한 이미지는 반드시 Read 도구로 **직접 열어 본다.** `docs/WRITING_RULES.md` 4절대로 alt · caption · analysis 를 실제로 보이는 것 기준으로 쓴다.
-- 이미지 생성이 실패하면 그 자리에 모션 블록(stat/steps/timeline)을 넣고 `notes`에 적는다.
+- 받은 출처·프롬프트(또는 Pexels 검색어·사진 URL·작가)는 `research/image_prompts.md` 에 남기고, `agent.images_from` 에 실제 쓴 출처(`chatgpt`/`gemini`/`meta`/`pexels`)를 적는다.
+- 모든 대체 수단을 써도 4장을 못 채우면 그 자리에 모션 블록(stat/steps/timeline)을 보충하고, 막힌 서비스와 이유를 `notes`에 적는다.
 
 ## 5단계 — 글쓰기
 먼저 읽는다: `docs/WRITING_RULES.md`, `docs/POST_SCHEMA.md`.

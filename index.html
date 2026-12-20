@@ -9,7 +9,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./"><span class="dot"></span>trendblog</a>
-    <nav><a href="#posts">글 목록</a><a href="#topics">재료</a><a href="docs/WRITING_RULES.md" target="_blank">글작성 규칙</a></nav>
+    <nav><a href="#script">대본으로 글쓰기</a><a href="#templates">참고 템플릿</a><a href="#posts">글 목록</a><a href="#topics">재료</a><a href="docs/WRITING_RULES.md" target="_blank">글작성 규칙</a></nav>
   </header>
 
   <section class="hero">
@@ -35,6 +35,75 @@
   </section>
 
   <main class="wrap">
+    <section class="block" id="script">
+      <div class="sec-head"><h2>대본으로 글쓰기</h2><span>대본 → 제미나이 사실 확인 → ChatGPT·제미나이 이미지 → Claude 글</span></div>
+      <form class="script-form" id="scriptForm">
+        <div class="row2">
+          <label>제목 <small>(비우면 Claude가 지어요)</small>
+            <input name="title" maxlength="100" placeholder="예: 연말 습관 챌린지, 30일이면 바뀔까?"></label>
+          <label>카테고리 <small>(선택)</small>
+            <input name="category" maxlength="30" placeholder="예: 라이프"></label>
+        </div>
+        <label>대본 <small id="scriptCount">0자</small>
+          <textarea name="script" rows="14" required minlength="200" maxlength="60000"
+            placeholder="유튜브·쇼츠 대본이나 블로그 초안을 붙여 넣으세요. 이 대본이 글의 뼈대가 되고, 장면마다 이미지를 만들어 넣습니다."></textarea></label>
+        <div class="row3">
+          <label>ChatGPT 이미지
+            <select name="chatgpt"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+          <label>제미나이 이미지
+            <select name="gemini"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+          <label class="check"><input type="checkbox" name="research" checked> 제미나이 웹검색으로 사실 확인</label>
+        </div>
+        <div class="tpl-pick">
+          <div class="tpl-pick-head">참고 템플릿 <small id="tplPickCount">(최대 3개 · 아래 참고 템플릿에서 등록)</small></div>
+          <div class="tpl-pick-list" id="tplPick"></div>
+        </div>
+        <label>요청 메모 <small>(선택)</small>
+          <input name="memo" maxlength="500" placeholder="예: 대표 이미지는 파스텔 톤, 표 하나 꼭 넣어줘"></label>
+        <div class="write-row">
+          <button class="btn-write" id="btnScript" type="submit">📝 대본으로 글작성</button>
+          <span class="hint">이미지는 최소 4장 · ChatGPT 한도면 메타 AI/Pexels로 대체 · 진행 상황은 위 글작성 목록에 (10~25분)</span>
+        </div>
+      </form>
+    </section>
+
+    <section class="block" id="templates">
+      <div class="sec-head"><h2>참고 템플릿</h2><span>미리캔버스 · Figma · Wix 템플릿 링크를 등록하면, 대본으로 글쓸 때 그 레이아웃·색감을 참고해요</span></div>
+      <div class="tpl-gallery">
+        <a href="https://www.miricanvas.com/templates" target="_blank" rel="noopener"><b>미리캔버스</b><span>한글 템플릿이 많고 블로그 스킨·배너·썸네일을 한 번에 · 무료로 시작</span></a>
+        <a href="https://www.figma.com/community/search?resource_type=mixed&amp;query=blog%20template" target="_blank" rel="noopener"><b>Figma</b><span>레이아웃을 자유롭게 고치기 좋은 커뮤니티 블로그 템플릿</span></a>
+        <a href="https://www.wix.com/website/templates/html/blog" target="_blank" rel="noopener"><b>Wix</b><span>반응형 '에디터블 블로그' · 글 목록·카테고리·검색 기본 제공</span></a>
+      </div>
+      <form class="script-form tpl-form" id="tplForm">
+        <div class="row-tpl">
+          <label>템플릿 주소 <small>(공유·미리보기 링크)</small>
+            <input name="url" type="url" required maxlength="1000" placeholder="https://www.miricanvas.com/v/… · https://www.figma.com/community/file/…"></label>
+          <label>플랫폼
+            <select name="platform">
+              <option value="">자동 인식</option><option value="miricanvas">미리캔버스</option><option value="figma">Figma</option>
+              <option value="wix">Wix</option><option value="canva">Canva</option><option value="other">기타</option>
+            </select></label>
+        </div>
+        <label>이름 <small>(비우면 플랫폼 이름으로)</small>
+          <input name="name" maxlength="60" placeholder="예: 파스텔 겨울 블로그 스킨"></label>
+        <div class="focus-row">
+          <span>참고할 부분</span>
+          <label class="check"><input type="checkbox" name="focus" value="layout" checked> 레이아웃</label>
+          <label class="check"><input type="checkbox" name="focus" value="color" checked> 색감</label>
+          <label class="check"><input type="checkbox" name="focus" value="thumbnail"> 썸네일</label>
+          <label class="check"><input type="checkbox" name="focus" value="structure"> 글 구조</label>
+          <label class="check"><input type="checkbox" name="focus" value="font"> 글꼴·소제목</label>
+        </div>
+        <label>메모 <small>(선택)</small>
+          <input name="memo" maxlength="300" placeholder="예: 상단 대표 이미지 + 3단 카드 배치만 따라 해줘"></label>
+        <div class="write-row">
+          <button class="btn" type="submit" id="btnTpl">＋ 템플릿 등록</button>
+          <span class="hint">글·사진은 복사하지 않고 구조와 분위기만 참고해요</span>
+        </div>
+      </form>
+      <div class="tpl-list" id="tplList"></div>
+    </section>
+
     <section class="block" id="posts">
       <div class="sec-head"><h2>완성된 글</h2><span id="postCount"></span></div>
       <div class="cards" id="cards"></div>

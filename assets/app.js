@@ -64,7 +64,7 @@ function jobHtml(j) {
 
 let lastDone = new Set();
 async function loadJobs() {
-  if (!serverOk) { $("#writeHint").textContent = "서버 없이 열려 있어요 — start.bat 으로 실행하면 글작성이 켜집니다"; $("#btnWrite").disabled = true; return; }
+  if (!serverOk) { $("#writeHint").textContent = "서버 없이 열려 있어요 — start.bat 으로 실행하면 글작성이 켜집니다"; $("#btnWrite").disabled = true; $("#btnScript").disabled = true; return; }
   const { jobs } = await api("api/jobs");
   // 진행 중인 작업만 표시 (완료·실패·멈춘 작업은 숨김)
   const recent = jobs.filter((j) => ACTIVE.has(j.status) && !j.stale);
@@ -89,6 +89,109 @@ async function write(topic, force = false) {
   } finally { btn.disabled = false; loadJobs(); }
 }
 
+// 대본으로 글쓰기 폼 (입력 중인 대본은 브라우저에 임시 저장)
+const form = $("#scriptForm");
+const F = form.elements;
+const DRAFT = "trendblog.scriptDraft";
+function saveDraft() {
+  const d = Object.fromEntries(new FormData(form)); d.research = F.research.checked;
+  localStorage.setItem(DRAFT, JSON.stringify(d));
+  $("#scriptCount").textContent = `${F.script.value.trim().length.toLocaleString()}자`;
+}
+try {
+  const d = JSON.parse(localStorage.getItem(DRAFT) || "null");
+  if (d) for (const [k, v] of Object.entries(d)) { const el = form.elements[k]; if (!el) continue; if (el.type === "checkbox") el.checked = v; else el.value = v; }
+} catch {}
+saveDraft();
+form.addEventListener("input", saveDraft);
+
+async function submitScript(force = false) {
+  const btn = $("#btnScript");
+  const body = {
+    title: F.title.value.trim(), category: F.category.value.trim(), memo: F.memo.value.trim(),
+    script: F.script.value.trim(), chatgpt: +F.chatgpt.value, gemini: +F.gemini.value,
+    research: F.research.checked, force,
+    templates: [...document.querySelectorAll("#tplPick input:checked")].map((i) => i.value),
+  };
+  if (body.script.length < 200) return toast("대본을 200자 이상 넣어 주세요");
+  if (body.chatgpt + body.gemini === 0) return toast("이미지를 1장 이상 골라 주세요");
+  btn.disabled = true;
+  try {
+    const job = await api("api/script", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    toast(`대본으로 글작성을 시작했어요 (${(job.agent_id || "").slice(0, 7)})`);
+    localStorage.removeItem(DRAFT); form.reset(); saveDraft(); syncPick();
+    $(".hero").scrollIntoView({ behavior: "smooth" });
+  } catch (e) {
+    if (e.status === 409 && confirm("이미 진행 중인 글작성이 있어요. 하나 더 시작할까요?")) return submitScript(true);
+    if (e.status === 404) return toast("서버가 옛 버전이에요 — start.bat 창을 닫고 다시 실행해 주세요");
+    toast(`실패: ${e.message}`);
+  } finally { btn.disabled = false; loadJobs(); }
+}
+form.addEventListener("submit", (e) => { e.preventDefault(); submitScript(); });
+
+// 참고 템플릿: 링크 등록 · 목록 · 대본 폼에서 고르기
+const PLATFORM = { miricanvas: "미리캔버스", figma: "Figma", wix: "Wix", canva: "Canva", other: "기타" };
+const FOCUS = { layout: "레이아웃", color: "색감", thumbnail: "썸네일", structure: "글 구조", font: "글꼴·소제목" };
+const PICKED = "trendblog.pickedTemplates";
+let tplMax = 3;
+async function loadTemplates() {
+  if (!serverOk) { $("#tplList").innerHTML = `<div class="empty">서버(start.bat)로 열면 템플릿을 등록할 수 있어요.</div>`; $("#btnTpl").disabled = true; return; }
+  const d = await api("api/templates");
+  tplMax = d.max_pick || 3;
+  const items = d.templates.slice().reverse();
+  $("#tplList").innerHTML = items.map((t) => `
+    <div class="tpl">
+      <div class="top"><span class="chip">${esc(PLATFORM[t.platform] || "기타")}</span><button class="del" data-del="${esc(t.id)}" type="button">삭제</button></div>
+      <div class="name">${esc(t.name)}</div>
+      <a class="url" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.url)}</a>
+      <div class="chips">${(t.focus || []).map((f) => `<span class="chip ok">${esc(FOCUS[f] || f)}</span>`).join("")}</div>
+      ${t.memo ? `<div class="memo">${esc(t.memo)}</div>` : ""}
+    </div>`).join("") || `<div class="empty">아직 등록한 템플릿이 없어요. 위 사이트에서 마음에 드는 템플릿 링크를 복사해 넣어 보세요.</div>`;
+  const picked = new Set(JSON.parse(localStorage.getItem(PICKED) || "[]"));
+  $("#tplPick").innerHTML = items.map((t) => `
+    <label><input type="checkbox" value="${esc(t.id)}" ${picked.has(t.id) ? "checked" : ""}> ${esc(PLATFORM[t.platform] || "기타")} · ${esc(t.name)}</label>`).join("")
+    || `<span class="none">등록한 템플릿이 없어요 — <a href="#templates">참고 템플릿</a>에서 링크를 추가하세요</span>`;
+  syncPick();
+}
+function syncPick() {
+  const boxes = [...document.querySelectorAll("#tplPick input")];
+  const on = boxes.filter((b) => b.checked);
+  boxes.forEach((b) => (b.disabled = !b.checked && on.length >= tplMax));
+  $("#tplPickCount").textContent = on.length ? `${on.length}/${tplMax}개 선택 — Claude가 이 템플릿의 구조·분위기를 참고해요` : `(선택 · 최대 ${tplMax}개)`;
+  localStorage.setItem(PICKED, JSON.stringify(on.map((b) => b.value)));
+}
+$("#tplPick").addEventListener("change", syncPick);
+
+const tplForm = $("#tplForm");
+tplForm.elements.url.addEventListener("input", (e) => {
+  const sel = tplForm.elements.platform; if (sel.dataset.touched) return;
+  const host = (() => { try { return new URL(e.target.value).hostname; } catch { return ""; } })();
+  sel.value = Object.keys(PLATFORM).find((k) => k !== "other" && (host === `${k}.com` || host.endsWith(`.${k}.com`))) || (host ? "other" : "");
+});
+tplForm.elements.platform.addEventListener("change", (e) => (e.target.dataset.touched = "1"));
+tplForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = tplForm.elements;
+  const body = { url: f.url.value.trim(), platform: f.platform.value, name: f.name.value.trim(), memo: f.memo.value.trim(),
+    focus: [...tplForm.querySelectorAll("input[name=focus]:checked")].map((i) => i.value) };
+  $("#btnTpl").disabled = true;
+  try {
+    const t = await api("api/templates", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    toast(`템플릿을 등록했어요: ${t.name}`);
+    tplForm.reset(); delete f.platform.dataset.touched;
+    const picked = JSON.parse(localStorage.getItem(PICKED) || "[]");
+    if (picked.length < tplMax) localStorage.setItem(PICKED, JSON.stringify([...picked, t.id]));
+    await loadTemplates();
+  } catch (err) {
+    toast(err.status === 404 ? "서버가 옛 버전이에요 — start.bat 창을 닫고 다시 실행해 주세요" : `실패: ${err.message}`);
+  } finally { $("#btnTpl").disabled = false; }
+});
+$("#tplList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-del]"); if (!b || !confirm("이 템플릿을 지울까요?")) return;
+  try { await api("api/templates/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.del }) }); loadTemplates(); }
+  catch (err) { toast(`실패: ${err.message}`); }
+});
+
 function observe() {
   const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))), { threshold: .12 });
   document.querySelectorAll(".reveal:not(.in)").forEach((el) => io.observe(el));
@@ -97,4 +200,4 @@ function observe() {
 $("#btnWrite").addEventListener("click", () => write(null));
 $("#topicList").addEventListener("click", (e) => { const b = e.target.closest("[data-topic]"); if (b) write(b.dataset.topic); });
 
-(async () => { await loadPosts(); loadTopics().catch(() => {}); loadJobs().catch((e) => ($("#writeHint").textContent = `상태 확인 실패: ${e.message}`)); })();
+(async () => { await loadPosts(); loadTopics().catch(() => {}); loadTemplates().catch(() => {}); loadJobs().catch((e) => ($("#writeHint").textContent = `상태 확인 실패: ${e.message}`)); })();

@@ -45,7 +45,7 @@
   "sources": [{ "title": "출처 이름", "url": "https://..." }],
   "review": [{ "item": "훅", "score": 4, "why": "..." }],
   "notes": ["못 한 것 / 사용자 확인 필요"],
-  "agent": { "job_id": "...", "images_from": ["chatgpt", "gemini"] }
+  "agent": { "job_id": "...", "images_from": ["chatgpt", "gemini"] }   // 실제 쓴 출처: chatgpt | gemini | meta | pexels
 }
 ```
 

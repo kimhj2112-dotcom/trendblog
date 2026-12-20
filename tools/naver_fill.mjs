@@ -9,14 +9,19 @@ const { fileURLToPath } = await import("node:url");
 const path = await import("node:path");
 const { execFileSync } = await import("node:child_process");
 
-// 이미지를 Windows 클립보드에 넣는다 → 에디터에서 Ctrl+V 하면 네이버 서버로 업로드된다.
-// (2026-12-01 확인: 숨은 file input 에 넣는 방식은 업로드가 안 되는 경우가 있었고, 클립보드 붙여넣기는 매번 올라갔다)
+// 2026-12-08: PC 화면이 잠겨 있거나 원격(Paseo)으로 누를 때는 Windows 클립보드가 '권한 거부'로 막혀
+// 이미지 1에서 멈추고 본문 붙여넣기도 실패했다. 그래서 기본 경로를 클립보드 없이 바꿨다.
+//   본문: 에디터의 숨은 input_buffer iframe 에 paste 이벤트(DataTransfer)를 직접 보낸다 → 소제목·굵게·표 유지
+//   이미지: 툴바 [사진] 버튼 → 파일 선택창에 파일 지정 → blogfiles.pstatic.net 업로드
+// 둘 다 안 되면 예전 클립보드 방식으로 한 번 더 시도한다.
+
+// (예비) 이미지를 Windows 클립보드에 넣는다 → 에디터에서 Ctrl+V
 function clipboardImage(file) {
   const p = file.replace(/\//g, "\\").replace(/'/g, "''");
   try {
     execFileSync("powershell.exe", ["-STA", "-NoProfile", "-Command",
       `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $i=[System.Drawing.Image]::FromFile('${p}'); [System.Windows.Forms.Clipboard]::SetImage($i); $i.Dispose(); 'ok'`],
-      { timeout: 30000, encoding: "utf-8" });
+      { timeout: 30000, encoding: "utf-8", stdio: ["ignore", "pipe", "pipe"] });
   } catch (e) { if (!String(e.stdout || "").includes("ok")) throw new Error(`클립보드에 이미지를 넣지 못했습니다: ${e.message}`); }
 }
 
@@ -74,7 +79,7 @@ try {
   const caretToEnd = async () => {
     const q = await ev(() => {
       const f = document.querySelector("#mainFrame"), d = f.contentDocument;
-      const comps = [...d.querySelectorAll(".se-main-container > .se-component")];
+      const comps = [...d.querySelectorAll(".se-components-wrap > .se-component, .se-main-container > .se-component")];
       const last = comps[comps.length - 1];
       const para = last?.classList.contains("se-text") ? [...last.querySelectorAll(".se-text-paragraph")].pop() : null;
       if (!para) return null;
@@ -86,20 +91,69 @@ try {
     return false;
   };
 
+  // 본문 HTML: 숨은 input_buffer 에 paste 이벤트를 보낸다 (OS 클립보드 안 씀)
+  const pasteHtml = async (html) => {
+    const r = await ev((h) => {
+      const d = document.querySelector("#mainFrame").contentDocument;
+      const buf = d.querySelector("iframe[id^='input_buffer']");
+      if (!buf?.contentDocument?.body) return "no-buffer";
+      const w = buf.contentDocument.defaultView, dt = new w.DataTransfer();
+      dt.setData("text/html", h); dt.setData("text/plain", h.replace(/<[^>]+>/g, " "));
+      const e = new w.ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true });
+      buf.contentDocument.body.dispatchEvent(e);
+      return e.defaultPrevented ? "ok" : "ignored";
+    }, html).catch((e) => `error ${e.message}`);
+    if (r === "ok") return;
+    await log(`본문 붙여넣기 예비 경로 사용 (${r})`);
+    await page.keyboard.paste({ text: html.replace(/<[^>]+>/g, " "), html });
+  };
+
+  // 이미지: [사진] 버튼 → 파일 선택창 (OS 클립보드 안 씀)
+  const uploadByChooser = async (file) => {
+    const b = await ev(() => {
+      const f = document.querySelector("#mainFrame"), el = f.contentDocument.querySelector(".se-image-toolbar-button");
+      if (!el) return null;
+      const r = el.getBoundingClientRect(), q = f.getBoundingClientRect();
+      return { x: q.left + r.left + r.width / 2, y: q.top + r.top + r.height / 2 };
+    });
+    if (!b) return false;
+    const chooserP = page.waitForFileChooser({ timeout: 10000 });
+    await page.mouse.click(b.x, b.y, { label: "click photo button" });
+    const ch = await chooserP.catch(() => null);
+    if (!ch) return false;
+    await ch.setFiles(file);
+    return true;
+  };
+  const waitImg = async (before, ms) => {
+    const t0 = Date.now(); let n = before;
+    while (Date.now() - t0 < ms) { n = await nImg(); if (n > before) return true; await page.waitForTimeout(1500); }
+    return false;
+  };
+
   for (const [i, s] of job.segments.entries()) {
-    if (s.html) {
-      await page.keyboard.paste({ text: s.html.replace(/<[^>]+>/g, " "), html: s.html });
-      await page.waitForTimeout(700);
-    } else if (s.img) {
-      await log(`이미지 ${s.n} 올리는 중 (${path.basename(s.img)})`);
-      const before = await nImg();
-      clipboardImage(s.img);
-      try { await page.keyboard.press("Control+V"); } catch { /* 업로드 중엔 페이지가 잠깐 응답하지 않는다 */ }
-      const t0 = Date.now(); let n = before;
-      while (Date.now() - t0 < 60000) { n = await nImg(); if (n > before) break; await page.waitForTimeout(1500); }
-      if (n <= before) await log(`⚠️ 이미지 ${s.n} 업로드 확인 실패 — 직접 올려 주세요`);
-      await page.waitForTimeout(800);
-      if (!(await caretToEnd())) { await page.keyboard.press("Enter"); }
+    try {
+      if (s.html) {
+        await pasteHtml(s.html);
+        await page.waitForTimeout(700);
+      } else if (s.img) {
+        await log(`이미지 ${s.n} 올리는 중 (${path.basename(s.img)})`);
+        const before = await nImg();
+        let ok = (await uploadByChooser(s.img).catch(() => false)) && (await waitImg(before, 60000));
+        if (!ok) {
+          await log(`이미지 ${s.n}: 파일 선택 업로드 실패 → 클립보드로 다시 시도`);
+          try {
+            clipboardImage(s.img);
+            try { await page.keyboard.press("Control+V"); } catch { /* 업로드 중엔 페이지가 잠깐 응답하지 않는다 */ }
+            ok = await waitImg(before, 60000);
+          } catch (e) { await log(`클립보드 사용 불가: ${String(e.message).slice(0, 80)}`); }
+        }
+        if (!ok) await log(`⚠️ 이미지 ${s.n} 업로드 확인 실패 — 직접 올려 주세요`);
+        await page.waitForTimeout(800);
+        if (!(await caretToEnd())) { await page.keyboard.press("Enter"); }
+      }
+    } catch (e) {
+      // 한 조각이 실패해도 나머지는 계속 넣는다
+      await log(`⚠️ ${i + 1}번째 조각 실패 — 건너뜀: ${String(e.message || e).slice(0, 120)}`);
     }
     await save({ done: i + 1 });
   }
