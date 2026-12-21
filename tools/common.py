@@ -11,7 +11,7 @@ JOBS_FILE = DATA / "jobs.json"
 INDEX_FILE = POSTS / "index.json"
 
 # Google Drive for desktop 경로 (환경변수 TRENDBLOG_DRIVE 로 바꿀 수 있음)
-DRIVE_DIR = Path(os.environ.get("TRENDBLOG_DRIVE", r"G:\내 드라이브\trendblog"))
+DRIVE_DIR = Path(os.environ.get("TRENDBLOG_DRIVE", r"G:\내 드라이브\trendblog" if os.name == "nt" else Path.home() / "GoogleDrive" / "trendblog"))
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
