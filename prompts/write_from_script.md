@@ -23,6 +23,11 @@
 5. `python tools/job.py {{JOB_ID}} --status researching --slug <slug>` 실행. 이후 단계마다 `--status` 를 바꿔 준다 (images / writing / reviewing / done / failed). 짧은 진행 메모는 `--note "..."`.
 
 ## 1-1단계 — 참고 템플릿 보기 (템플릿이 `(없음)`이면 건너뛴다)
+<!--ego-->
+`ego-browser skill` 사용법대로 ego 브라우저에서 템플릿 주소를 하나씩 연다 (미리캔버스·Figma·Wix 모두 로그인 없이 미리보기가 되는 경우가 많다. 로그인이 필요하면 공개 미리보기만 본다).
+1. 화면 전체를 스크린샷으로 `posts/<slug>/research/template_<n>.png` 에 저장하고 Read 도구로 직접 열어 본다.
+<!--/ego-->
+<!--chrome-->
 브라우저는 **Claude in Chrome**(사용자의 로그인된 크롬 · `mcp__claude-in-chrome__*` 도구)을 쓴다. ego-browser 는 쓰지 않는다.
    - 처음에 ToolSearch **한 번**으로 불러온다: `select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__tabs_close_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__claude-in-chrome__find,mcp__claude-in-chrome__form_input,mcp__claude-in-chrome__get_page_text,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__file_upload`
    - 도구가 안 보이거나 "확장 연결 안 됨"·응답 없음이면 다시 시도하지 않는다. job 에 "크롬 확장 연결 필요 — 크롬을 켜고 Claude 확장을 연결하세요" 를 남기고 브라우저가 필요한 그 단계는 건너뛴다 (대체 방법이 없으면 `--status failed`).
@@ -33,6 +38,7 @@
 
 크롬 새 탭에서 템플릿 주소를 하나씩 연다 (미리캔버스·Figma·Wix 모두 로그인 없이 미리보기가 되는 경우가 많다. 로그인이 필요하면 공개 미리보기만 본다).
 1. `computer` 스크린샷으로 화면 전체를 직접 본다 (필요하면 스크롤하며 2~3장).
+<!--/chrome-->
 2. `research/template_notes.md` 에 템플릿마다 적는다: 주소 · 레이아웃(단 구성, 대표 이미지 위치, 블록 순서) · 색(주요 색 2~3개 HEX) · 글꼴·소제목 느낌 · 썸네일 구도.
 3. 사용자가 고른 **참고할 부분**만 글에 옮긴다:
    - 레이아웃 / 글 구조 → 섹션 순서 · 블록 종류(stat/steps/compare/quote 등)와 배치
@@ -44,13 +50,23 @@
 
 ## 2단계 — 제미나이 웹검색 (사실 확인이 `켬`일 때만)
 `꺼짐`이면 건너뛰고 `notes`에 "사실 확인 생략(사용자 선택)"이라고 적는다.
+<!--ego-->
+`ego-browser skill`을 먼저 실행해 사용법을 읽고, 로그인된 ego 브라우저에서 https://gemini.google.com 을 연다 (새 채팅).
+<!--/ego-->
+<!--chrome-->
 위 1-1단계의 크롬 사용법대로(건너뛰었으면 그 안내를 지금 따른다) 새 탭에서 https://gemini.google.com 을 연다 (새 채팅). 답은 `get_page_text` 로 읽어 저장한다.
+<!--/chrome-->
 - **A. 사실 확인** → `research/gemini_facts.md`
   > "{{DATE}} 기준으로 웹검색해서 아래 대본의 수치·사례·주장이 맞는지 확인해줘. 틀리거나 바뀐 것, 보강할 최신 사례 3개, 출처 URL을 표로 줘. 대본 핵심: <핵심 5~8줄>"
 - **B. 최신 블로그 글 유형** → `research/gemini_blogformat.md`
   > "{{DATE}} 기준 네이버 블로그와 구글 블로그에서 상위 노출되는 글 구조(제목 형식, 글자수, 소제목 수, 이미지 수, 요약·FAQ, AI 브리핑/AI Overview 대응, 해시태그 수)를 웹검색해서 알려주고, '<대본 주제>' 글의 추천 목차도 줘."
 
+<!--ego-->
+## 3단계 — 이미지 받기 (ego-browser: ChatGPT · 제미나이 / 대체: 메타 AI · Pexels)
+<!--/ego-->
+<!--chrome-->
 ## 3단계 — 이미지 받기 (Claude in Chrome: ChatGPT · 제미나이 / 대체: 메타 AI · Pexels)
+<!--/chrome-->
 `python tools/job.py {{JOB_ID}} --status images`
 먼저 `docs/WRITING_RULES.md` 4-1절(이미지 확보 규칙)을 읽는다.
 대본의 장면 · 핵심 메시지를 바탕으로 이미지 프롬프트를 직접 쓴다. 프롬프트마다 대본의 어느 부분을 보여 주는지 정하고, 그 문단 옆에 놓을 이미지로 만든다.
@@ -60,7 +76,12 @@
 - **ChatGPT 사용량이 끝났으면**(한도 안내·2회 연속 실패) 남은 ChatGPT 몫을 **메타 AI**(https://www.meta.ai, 생성 이미지) 또는 **Pexels**(https://www.pexels.com, 실사 사진)에서 받는다. 실제 사물·장소는 Pexels, 개념·일러스트는 메타 AI. 대표 이미지도 같은 방식으로 대체한다.
 - **합계 최소 4장(대표 1 + 본문 3).** 사용자가 고른 장수 합(`{{CHATGPT_N}}` + `{{GEMINI_N}}`)이 4보다 적거나 어느 서비스가 막혀 모자라면, 제미나이 → 메타 AI → Pexels 순으로 4장이 될 때까지 채운다.
 - 사람 실명·연예인 얼굴·브랜드 로고는 만들지 않는다. 실존 인물은 묘사만 하고 얼굴은 비식별로.
+<!--ego-->
+- 내려받아 `posts/<slug>/images/` 에 `hero.png`, `img1.png` … 로 저장. 다운로드 버튼이 안 되면 이미지 요소를 스크린샷으로 저장.
+<!--/ego-->
+<!--chrome-->
 - 내려받아 `posts/<slug>/images/` 에 `hero.png`, `img1.png` … 로 저장 (크롬 다운로드 폴더의 가장 최근 파일을 옮긴다). 다운로드 버튼이 안 되면 `javascript_tool` 로 이미지 요소의 `src` 주소를 읽어 `curl -L -o` 로 받는다 (blob 주소면 `javascript_tool` 에서 canvas 로 PNG dataURL 을 만들어 읽고 base64 로 풀어 저장).
+<!--/chrome-->
 - 쓴 프롬프트는 `research/image_prompts.md` 에 `파일명 · 서비스 · 프롬프트` 로 남긴다 (Pexels는 검색어 · 사진 URL · 작가).
 - 저장한 이미지는 반드시 Read 도구로 **직접 열어 본다.** `docs/WRITING_RULES.md` 4절대로 alt · caption · analysis 를 실제로 보이는 것 기준으로 쓴다.
 - 모든 대체 수단을 써도 4장을 못 채우면 그 자리에 모션 블록(stat/steps/timeline)을 보충하고, 막힌 서비스와 이유를 `notes`에 적는다.
@@ -86,7 +107,12 @@
 ## 6단계 — 등록
 1. `python tools/build_index.py` — 스키마 검사 + `posts/index.json` 갱신. 오류가 나면 고쳐서 다시 실행.
 2. `python tools/job.py {{JOB_ID}} --status done --slug <slug>`
+<!--ego-->
+3. 마지막 답변: 글 제목, 이미지 수(서비스별), 대본에서 고친 사실, 못 한 것 한 줄씩.
+<!--/ego-->
+<!--chrome-->
 3. 내가 연 크롬 탭을 `tabs_close_mcp` 로 모두 닫는다.
 4. 마지막 답변: 글 제목, 이미지 수(서비스별), 대본에서 고친 사실, 못 한 것 한 줄씩.
+<!--/chrome-->
 
 git 커밋·푸시와 네이버/구글 실제 발행은 하지 않는다 (사용자가 사이트의 내보내기 버튼으로 직접 옮긴다).

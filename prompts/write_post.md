@@ -23,6 +23,11 @@ Drive 폴더 `trendblog/<폴더이름>` 안의 Google 문서들을 Google Drive 
 - `유튜브대본` — 훅 문장 참고
 원문은 `posts/<slug>/research/source_*.md` 로 저장한다.
 
+<!--ego-->
+## 3단계 — 제미나이 웹검색 (ego-browser)
+`ego-browser skill`을 먼저 실행해 사용법을 읽고, 사용자의 로그인된 ego 브라우저에서 https://gemini.google.com 을 연다.
+<!--/ego-->
+<!--chrome-->
 ## 3단계 — 제미나이 웹검색 (Claude in Chrome)
 브라우저는 **Claude in Chrome**(사용자의 로그인된 크롬 · `mcp__claude-in-chrome__*` 도구)을 쓴다. ego-browser 는 쓰지 않는다.
    - 처음에 ToolSearch **한 번**으로 불러온다: `select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__tabs_close_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__claude-in-chrome__find,mcp__claude-in-chrome__form_input,mcp__claude-in-chrome__get_page_text,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__file_upload`
@@ -33,20 +38,31 @@ Drive 폴더 `trendblog/<폴더이름>` 안의 Google 문서들을 Google Drive 
    - confirm/alert 창이 뜰 만한 버튼은 피한다 (뜨면 크롬이 멈춘다). 같은 동작이 2~3번 실패하면 멈추고 notes 에 무엇이 안 됐는지 적는다.
 
 새 탭에서 https://gemini.google.com 을 연다. 답은 `get_page_text` 로 읽어 저장한다.
+<!--/chrome-->
 두 가지를 물어본다(새 채팅). 답 전문을 저장한다.
 - **A. 최신 사실 확인** → `research/gemini_facts.md`
   > "{{DATE}} 기준으로 웹검색해서 '<주제>'의 최신 사실을 정리해줘. 원문 요약: <블로그글 핵심 5줄>. 각 수치·사례가 맞는지, 바뀐 게 있는지, 새로 나온 사례 3개, 출처 URL을 표로 줘."
 - **B. 최신 블로그 글 유형** → `research/gemini_blogformat.md`
   > "{{DATE}} 기준 네이버 블로그와 구글 블로그(Blogger·검색 노출)에서 상위 노출되는 글 구조를 웹검색해서 알려줘. 제목 형식, 글자수, 소제목 수, 이미지 수, 요약·FAQ 사용, AI 브리핑/AI Overview 대응법, 해시태그 수. '<주제>' 글에 맞춘 추천 목차도 줘."
 
+<!--ego-->
+## 4단계 — 이미지 가져오기 (ego-browser: ChatGPT · 제미나이 / 대체: 메타 AI · Pexels)
+<!--/ego-->
+<!--chrome-->
 ## 4단계 — 이미지 가져오기 (Claude in Chrome: ChatGPT · 제미나이 / 대체: 메타 AI · Pexels)
+<!--/chrome-->
 `썸네일_설명`과 본문을 바탕으로 이미지를 **최소 4장(대표 1 + 본문 3)** 확보한다. 세부 규칙은 `docs/WRITING_RULES.md` 4-1절을 먼저 읽고 따른다.
 - **ChatGPT**(https://chatgpt.com) 에서 대표 이미지 1장 (16:9, 글자 없이) + 본문 이미지 1장
 - **제미나이**(https://gemini.google.com) 에서 본문 이미지 2장 (설명도·장면)
 - **ChatGPT 사용량이 끝났으면**(한도 안내·2회 연속 실패) ChatGPT 몫 2장을 **메타 AI**(https://www.meta.ai, 생성 이미지) 또는 **Pexels**(https://www.pexels.com, 실사 사진)에서 받는다. 실제 사물·장소는 Pexels, 개념·일러스트는 메타 AI. 대표 이미지도 같은 방식으로 대체한다.
 - 합계가 4장 미만이면 남은 서비스(제미나이 → 메타 AI → Pexels)로 4장이 될 때까지 채운다.
 - 사람 실명·연예인 얼굴·브랜드 로고는 만들지 않는다. 실존 인물은 묘사만 하고 얼굴은 비식별로.
+<!--ego-->
+- 내려받아 `posts/<slug>/images/` 에 `hero.png`, `img1.png` … 로 저장. 다운로드 버튼이 안 되면 이미지 요소를 스크린샷으로 저장.
+<!--/ego-->
+<!--chrome-->
 - 내려받아 `posts/<slug>/images/` 에 `hero.png`, `img1.png` … 로 저장 (크롬 다운로드 폴더의 가장 최근 파일을 옮긴다). 다운로드 버튼이 안 되면 `javascript_tool` 로 이미지 요소의 `src` 주소를 읽어 `curl -L -o` 로 받는다 (blob 주소면 `javascript_tool` 에서 canvas 로 PNG dataURL 을 만들어 읽고 base64 로 풀어 저장).
+<!--/chrome-->
 - 저장한 이미지는 반드시 Read 도구로 **직접 열어 본다.** `docs/WRITING_RULES.md` 4절대로 alt · caption · analysis 를 실제로 보이는 것 기준으로 쓴다.
 - 받은 출처·프롬프트(또는 Pexels 검색어·사진 URL·작가)는 `research/image_prompts.md` 에 남기고, `agent.images_from` 에 실제 쓴 출처(`chatgpt`/`gemini`/`meta`/`pexels`)를 적는다.
 - 모든 대체 수단을 써도 4장을 못 채우면 그 자리에 모션 블록(stat/steps/timeline)을 보충하고, 막힌 서비스와 이유를 `notes`에 적는다.
@@ -66,7 +82,12 @@ Drive 폴더 `trendblog/<폴더이름>` 안의 Google 문서들을 Google Drive 
 ## 7단계 — 등록
 1. `python tools/build_index.py` — 스키마 검사 + `posts/index.json` 갱신. 오류가 나면 고쳐서 다시 실행.
 2. `python tools/job.py {{JOB_ID}} --status done --slug <slug>`
+<!--ego-->
+3. 마지막 답변: 고른 주제와 이유, 글 제목, 이미지 수, 못 한 것 한 줄씩.
+<!--/ego-->
+<!--chrome-->
 3. 내가 연 크롬 탭을 `tabs_close_mcp` 로 모두 닫는다.
 4. 마지막 답변: 고른 주제와 이유, 글 제목, 이미지 수, 못 한 것 한 줄씩.
+<!--/chrome-->
 
 git 커밋·푸시와 네이버/구글 실제 발행은 하지 않는다 (사용자가 사이트의 내보내기 버튼으로 직접 옮긴다).

@@ -19,6 +19,7 @@ API
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -40,6 +41,18 @@ PROVIDER = os.environ.get("TRENDBLOG_PROVIDER", "claude")
 MODE = os.environ.get("TRENDBLOG_MODE", "")
 PROMPT_FILE = ROOT / "prompts" / "write_post.md"
 SCRIPT_PROMPT_FILE = ROOT / "prompts" / "write_from_script.md"
+
+
+# 에이전트가 쓸 브라우저 — 윈도우 노트북은 ego 브라우저, 리눅스 PC는 Claude in Chrome.
+# 환경변수 AGENT_BROWSER=ego|chrome 으로 바꿀 수 있다.
+AGENT_BROWSER = os.environ.get("AGENT_BROWSER") or ("ego" if os.name == "nt" else "chrome")
+
+
+def pick_browser(text):
+    """프롬프트의 <!--ego-->…<!--/ego--> · <!--chrome-->…<!--/chrome--> 중 이 PC 쪽만 남긴다."""
+    drop = "chrome" if AGENT_BROWSER == "ego" else "ego"
+    text = re.sub(rf"<!--{drop}-->\n.*?<!--/{drop}-->\n", "", text, flags=re.S)
+    return re.sub(rf"<!--/?{AGENT_BROWSER}-->\n", "", text)
 SCRIPTS_DIR = ROOT / "data" / "scripts"
 SCRIPT_MAX = 60000  # 대본 최대 글자수
 TEMPLATES_FILE = ROOT / "data" / "templates.json"
@@ -143,7 +156,7 @@ def launch_job(job_id, prompt, title, force, extra=None):
 
 def start_job(topic, force):
     job_id = new_job_id()
-    prompt = (PROMPT_FILE.read_text(encoding="utf-8")
+    prompt = (pick_browser(PROMPT_FILE.read_text(encoding="utf-8"))
               .replace("{{JOB_ID}}", job_id)
               .replace("{{DATE}}", datetime.now().strftime("%Y-%m-%d"))
               .replace("{{TOPIC_HINT}}", topic or "(없음)"))
@@ -235,7 +248,7 @@ def start_script_job(body):
     script_file = SCRIPTS_DIR / f"{job_id}.md"
     script_file.write_text(script + "\n", encoding="utf-8")
 
-    prompt = SCRIPT_PROMPT_FILE.read_text(encoding="utf-8")
+    prompt = pick_browser(SCRIPT_PROMPT_FILE.read_text(encoding="utf-8"))
     for k, v in {
         "JOB_ID": job_id,
         "DATE": datetime.now().strftime("%Y-%m-%d"),
