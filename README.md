@@ -8,7 +8,7 @@
 ## 실행
 `start.bat` 더블클릭 (또는 `python server.py`) → http://localhost:8770
 
-필요한 것: Python 3.10+, Node + Paseo CLI(`npm i -g @getpaseo/cli`, 데몬 실행 중), Google Drive for desktop(`G:\내 드라이브\trendblog`), ego 브라우저에 ChatGPT·제미나이·메타 AI 로그인 (Pexels는 로그인 없이 다운로드 가능), Claude Code에 Google Drive 커넥터.
+필요한 것: Python 3.10+, Node + Paseo CLI(`npm i -g @getpaseo/cli`, 데몬 실행 중), Google Drive for desktop(`G:\내 드라이브\trendblog`), 브라우저(윈도우: ego 브라우저 · 리눅스: 구글 크롬 + Claude 확장)에 ChatGPT·제미나이·메타 AI 로그인 — 메타 AI는 이미지 대체와 인스타그램·페이스북·쓰레드 검색에 쓴다 (meta.ai 첫 사용 시 생년월일 입력을 한 번 해 둔다) (Pexels는 로그인 없이 다운로드 가능), Claude Code에 Google Drive 커넥터.
 
 | 환경변수 | 기본값 | 설명 |
 |---|---|---|
