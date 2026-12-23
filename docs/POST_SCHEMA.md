@@ -13,6 +13,7 @@
   "accent": "#7c5cff",
   "source": { "folder": "2026-11-29_01_AI숏폼드라마", "docs": ["블로그글", "썸네일_설명"] },
   "why_selected": "왜 이 주제를 골랐는지 2문장",
+  "template": { "id": "blog-howto", "name": "하우투(방법) 글", "why": "templitselec 에서 고른 이유 한 줄" },
   "summary": ["3줄 요약 1", "2", "3"],
   "hero": { "src": "images/hero.png", "alt": "...", "caption": "... (AI 생성 이미지)" },
   "sections": [

@@ -61,6 +61,7 @@ function render() {
   $("#toc").innerHTML = `<h4>목차</h4>` + post.sections.map((s, i) => `<a href="#s${i}">${esc(s.heading.replace(/\*\*/g, ""))}</a>`).join("") + (post.faq?.length ? `<a href="#faq">자주 묻는 질문</a>` : "");
 
   let side = "";
+  if (post.template?.name) side += `<h4>글 템플릿</h4><p style="margin:0 0 14px">${esc(post.template.name)}${post.template.why ? ` — ${inl(post.template.why)}` : ""}</p>`;
   if (post.why_selected) side += `<h4>이 주제를 고른 이유</h4><p style="margin:0 0 14px">${inl(post.why_selected)}</p>`;
   if (post.review?.length) side += `<h4>발행 전 평가</h4><ul class="review" style="padding:0;margin:0 0 14px;list-style:none">${post.review.map((r) => `<li title="${esc(r.why || "")}"><span>${esc(r.item)}</span><span class="sc">${esc(r.score)}/5</span></li>`).join("")}</ul>`;
   if (post.seo?.naver_keywords?.length) side += `<h4>네이버 키워드</h4><p style="margin:0 0 14px">${post.seo.naver_keywords.map(esc).join(", ")}</p>`;

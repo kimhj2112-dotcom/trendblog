@@ -1,0 +1,327 @@
+{
+  "slug": "2026-12-23-asiana-korean-air-merger",
+  "title": "아시아나→대한항공 통합, 마일리지·예약 10분 만에 챙기는 3단계",
+  "subtitle": "12월 17일부터 아시아나는 대한항공이에요. 마일리지와 항공권, 이 순서로만 확인하면 됩니다.",
+  "date": "2026-12-23",
+  "category": "생활·여행",
+  "accent": "#2b4c8c",
+  "source": {
+    "folder": "2026-12-19_02_아시아나_종료와_항공사통합",
+    "docs": [
+      "블로그글(01_블로그글초안)",
+      "모션그래픽기획(04_모션그래픽아이디어)",
+      "유튜브대본(02_유튜브롱폼대본_15분)"
+    ]
+  },
+  "why_selected": "아시아나 브랜드가 12월 16일 마지막 비행을 하고 17일 통합 대한항공이 출범한 직후라 '아시아나 마일리지', '아시아나 예약' 검색이 가장 몰리는 시점입니다. 마일리지 전환·예약 확인처럼 독자가 오늘 바로 해 볼 수 있는 일이 분명해서 골랐습니다.",
+  "summary": [
+    "12월 16일 OZ1073편을 끝으로 아시아나 이름이 사라지고, 17일부터 편명이 KE로 바뀌었어요.",
+    "마일리지는 탑승분 1:1, 카드·제휴분 1:0.82로 전환된다고 알려졌어요.",
+    "산 항공권은 예약번호 그대로 자동 이관돼요. 문의만 대한항공·예매처로 하면 됩니다."
+  ],
+  "hero": {
+    "src": "images/hero.jpg",
+    "alt": "흐린 하늘 아래 활주로 끝 진입등 위로 흰색·하늘색 대형 여객기가 바퀴를 내린 채 정면으로 날아오르는 사진",
+    "caption": "이제 같은 하늘길도 대한항공 이름으로 — 12월 17일부터 편명은 KE예요 (사진: Wayne Jackson / Pexels)"
+  },
+  "sections": [
+    {
+      "heading": "시작 전 준비물: 회원번호와 예약번호 두 개면 돼요",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "이 글은 **아시아나 마일리지가 있거나 아시아나로 항공권을 사 둔 분**을 위한 글이에요. 아시아나 회원번호(또는 앱 로그인)와 항공권 예약번호만 준비하세요. 통합으로 바뀌는 건 딱 세 가지예요. 편명(OZ→KE), 마일리지 계정, 그리고 문의 창구입니다."
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "12.16",
+              "title": "마지막 OZ 비행",
+              "text": "나리타→인천 OZ1073편, 스타얼라이언스 탈퇴"
+            },
+            {
+              "time": "12.17",
+              "title": "통합 대한항공 출범",
+              "text": "편명 OZ→KE, 문의처도 대한항공으로"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "1단계: 내 마일리지를 탑승분·제휴분으로 나눠 보세요",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**비행기를 타서 쌓은 마일은 1:1, 카드·호텔 같은 제휴사로 쌓은 마일은 1:0.82**로 스카이패스에 넘어간다고 알려졌어요. 제휴 마일 10만이면 8만 2천이 되는 셈이에요. 앱의 적립 내역에서 두 가지를 나눠 합계를 적어 두세요. 이 숫자가 2단계에서 '바로 전환할지, 먼저 쓸지'를 정하는 기준이 돼요."
+        },
+        {
+          "type": "stat",
+          "items": [
+            {
+              "value": 100,
+              "suffix": "%",
+              "label": "탑승 마일 전환"
+            },
+            {
+              "value": 82,
+              "suffix": "%",
+              "label": "제휴 마일 전환"
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "src": "images/img1.jpg",
+          "alt": "노트북 위에 빨간 줄무늬 탑승권 두 장과 짙은 남색 여권 한 권이 겹쳐 놓인 사진",
+          "caption": "탑승권으로 쌓은 마일은 그대로, 카드로 쌓은 마일은 18% 줄어요 (사진: RDNE Stock project / Pexels)",
+          "analysis": [
+            "탑승권 = 1:1로 넘어가는 탑승 마일"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "2단계: 전환할지, 먼저 쓸지 정하세요",
+      "blocks": [
+        {
+          "type": "compare",
+          "left": {
+            "title": "바로 전환해도 좋아요",
+            "items": [
+              "탑승 마일이 대부분",
+              "대한항공 마일과 합쳐야 보너스 좌석이 나옴"
+            ]
+          },
+          "right": {
+            "title": "먼저 써 보세요",
+            "items": [
+              "카드·제휴 마일이 많음",
+              "구 아시아나 마일로 바로 쓸 곳이 있음"
+            ]
+          }
+        },
+        {
+          "type": "p",
+          "text": "구 아시아나 마일리지는 최대 10년간 따로 관리된다고 알려져 서두를 필요는 없어요. 제휴분이 많다면 깎이기 전에 쓸 곳부터 찾아보세요. 반대로 대한항공 마일과 합쳐야 원하는 보너스 좌석이 나온다면, 일정이 정해지는 대로 전환하는 편이 낫습니다."
+        }
+      ]
+    },
+    {
+      "heading": "3단계: 예약한 항공권은 예약번호로 조회만 하세요",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "대한항공 공지에 따르면 **예약번호는 그대로, 대한항공 시스템으로 자동 이관**돼요. 다시 발권할 필요가 없어요. 홈페이지나 앱에서 예약번호로 바뀐 KE 편명과 터미널을 확인하면 끝이에요."
+        },
+        {
+          "type": "steps",
+          "items": [
+            {
+              "title": "예약번호로 조회",
+              "text": "대한항공 홈페이지·앱이나 구매한 예매처에서 바뀐 KE 편명을 확인해요."
+            },
+            {
+              "title": "왕복 둘 다 보기",
+              "text": "귀국편이 출국편보다 먼저 바뀔 수 있다고 안내됐어요."
+            },
+            {
+              "title": "약관 화면 캡처",
+              "text": "통합 후엔 대한항공 운송약관이 원칙이라 수하물·환불 조건을 캡처해 두세요."
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "src": "images/img2.jpg",
+          "alt": "검은 플립식 출발 안내판에 SEOUL INCHEON, DUBAI, TOKIO 등 도시 이름과 19:40~22:35 출발 시각이 노란 글자로 줄지어 있는 사진",
+          "caption": "전광판의 편명은 바뀌어도 예약번호는 그대로예요 (사진: Bor Jinson / Pexels)",
+          "analysis": [
+            "안내판 위쪽 'SEOUL INCHEON' 줄 = 공항에서는 OZ 대신 KE 편명을 찾아야 해요"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "자주 하는 실수 3가지",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "**전환부터 누르기** — 전체가 한 번에 넘어가고 취소가 안 된다고 안내돼요. 1·2단계를 먼저 하세요.",
+            "**왕복 중 한 편만 확인** — 귀국편이 먼저 바뀔 수 있다고 안내됐어요. 두 편 모두 보세요.",
+            "**아시아나에 문의** — 변경·환불은 이제 대한항공이나 구매한 예매처로 해요."
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "text": "예매처 공지에는 '고객에게 유리한 아시아나 약관 조항은 유연하게 적용한다'는 안내도 있어요. 예전 조건이 더 유리했다면 문의할 때 짚어 보세요."
+        },
+        {
+          "type": "image",
+          "src": "images/img3.jpg",
+          "alt": "밝은 공항 터미널에서 배낭을 멘 여행객들이 뒷모습으로 서서 위쪽의 대형 출발 안내 모니터들을 올려다보는 사진",
+          "caption": "출발 당일 공항에서 편명을 찾느라 헤매지 않게, 하루 전에 미리 조회해 두세요 (사진: AirTeo | Air Travel / Pexels)",
+          "analysis": [
+            "모니터 앞에 멈춰 선 사람들 = 미리 확인하지 않으면 공항에서 시간을 씁니다"
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "아시아나 마일리지는 언제까지 쓸 수 있나요?",
+      "a": "구 아시아나 마일리지로 최대 10년간 따로 관리된다고 알려졌어요. 마일마다 유효기간은 계정에서 확인하세요."
+    },
+    {
+      "q": "통합되면 항공권 값이 바로 오르나요?",
+      "a": "공정위가 2019년 평균 운임+물가상승률을 넘는 인상을 막는 조건을 걸어 둬서 당장 크게 오르긴 어려워요."
+    },
+    {
+      "q": "에어부산·에어서울은 어떻게 되나요?",
+      "a": "진에어 중심 통합이 2027년 1분기 목표로 추진되고 있어요. 세부 일정은 아직 확정되지 않았어요."
+    }
+  ],
+  "cta": "정리하면: ① 마일 나눠 보기 ② 전환·사용 결정 ③ 예약번호 조회. 여러분은 탑승분과 제휴분 중 어느 쪽이 더 많으셨나요? 댓글로 남겨 주시면 같이 따져 볼게요.",
+  "hashtags": [
+    "아시아나마일리지",
+    "대한항공통합",
+    "아시아나항공",
+    "마일리지전환",
+    "스카이패스",
+    "항공권예약",
+    "OZ1073",
+    "진에어",
+    "연말여행",
+    "항공사통합"
+  ],
+  "seo": {
+    "naver_keywords": [
+      "아시아나 마일리지 전환",
+      "대한항공 아시아나 통합",
+      "아시아나 예약 항공권",
+      "아시아나 마지막 비행"
+    ],
+    "google_title": "아시아나 대한항공 통합, 마일리지·예약 챙기는 3단계",
+    "meta_description": "아시아나항공이 12월 16일 마지막 비행 후 통합 대한항공으로 바뀌었어요. 마일리지 전환 비율(탑승 1:1·제휴 1:0.82), 예약 항공권 이관, 운임 상한 조건과 지금 할 일 5가지를 정리했습니다."
+  },
+  "blog_format_notes": "templitselec 'blog-howto' 템플릿(준비물→단계 1~3→자주 하는 실수→정리)으로 다시 구성. 운임·LCC 내용은 본문에서 빼고 FAQ로만 남김.",
+  "sources": [
+    {
+      "title": "Korea Daily · Asiana Airlines final flight (Dec 16)",
+      "url": "https://en.koreadaily.com/asiana-airlines-final-flight-38-years/"
+    },
+    {
+      "title": "AeroCorner · Asiana Airlines Final Flight OZ1073",
+      "url": "https://aerocorner.com/news/asiana-airlines-final-flight-korean-air-merger/"
+    },
+    {
+      "title": "Wikipedia · Merger of Korean Air and Asiana Airlines",
+      "url": "https://en.wikipedia.org/wiki/Merger_of_Korean_Air_and_Asiana_Airlines"
+    },
+    {
+      "title": "딜사이트 · 대한항공·아시아나 마일리지 통합…12월부터 뭐가 달라지나",
+      "url": "https://dealsite.co.kr/articles/169127"
+    },
+    {
+      "title": "bnt뉴스 · 대한항공·아시아나 통합…마일리지 어떻게 되나",
+      "url": "https://www.bntnews.co.kr/article/view/bnt202612170152"
+    },
+    {
+      "title": "milecard · 아시아나 마일리지 대한항공 전환 총정리",
+      "url": "https://milecard.kr/guide/asiana-mileage-conversion"
+    },
+    {
+      "title": "대한항공 공지 · 항공편명 변경 및 항공권 예약정보 이관",
+      "url": "https://www.koreanair.com/contents/footer/customer-support/notice/2026/2609-rservation-information"
+    },
+    {
+      "title": "제주닷컴 · 대한항공-아시아나 통합에 따른 편명 변경 및 예약정보 이관 안내",
+      "url": "https://www.jeju.com/company/notice/not_view.html?agt=jeju&idx=415"
+    },
+    {
+      "title": "코리안센터 · 6년여만에 아시아나 통합 절차 마무리…OZ→KE",
+      "url": "https://www.koreancenter.or.kr/news/articleView.html?idxno=1455288"
+    },
+    {
+      "title": "머니S(인베스팅닷컴) · 엄격해진 공정위… 통합 대한항공, 막판 잡음",
+      "url": "https://kr.investing.com/news/stock-market-news/article-1764980"
+    },
+    {
+      "title": "디지털데일리 · 통합 대한항공 출범…韓 항공산업 지각변동",
+      "url": "https://www.ddaily.co.kr/page/view/2026121817080647251"
+    },
+    {
+      "title": "이슈밸리 · 대한항공, LCC 3사 통합 추진 공식화…2027년 1분기 목표",
+      "url": "https://www.issuevalley.com/news/articleView.html?idxno=54467"
+    },
+    {
+      "title": "Migflug · Korean Air Asiana Integration and New Livery",
+      "url": "https://migflug.com/afterburner/korean-air-asiana-integration-bound-for-more-livery-2026/"
+    },
+    {
+      "title": "Pexels · Wayne Jackson",
+      "url": "https://www.pexels.com/photo/9129698/"
+    },
+    {
+      "title": "Pexels · RDNE Stock project",
+      "url": "https://www.pexels.com/photo/7310015/"
+    },
+    {
+      "title": "Pexels · Bor Jinson",
+      "url": "https://www.pexels.com/photo/36681344/"
+    },
+    {
+      "title": "Pexels · AirTeo | Air Travel",
+      "url": "https://www.pexels.com/photo/12717154/"
+    }
+  ],
+  "review": [
+    {
+      "item": "훅",
+      "score": 4,
+      "why": "제목에 '10분·3단계'로 얻는 결과가 바로 보임."
+    },
+    {
+      "item": "정확성",
+      "score": 4,
+      "why": "비율·날짜는 기존 출처 유지, 전환 취소 불가 등은 '안내돼요'로 낮춤."
+    },
+    {
+      "item": "명료성",
+      "score": 5,
+      "why": "템플릿 단계 = 섹션, 섹션 첫 문장이 할 일."
+    },
+    {
+      "item": "이미지",
+      "score": 4,
+      "why": "Pexels 실사 4장이 단계마다 하나씩 대응."
+    },
+    {
+      "item": "이식성",
+      "score": 5,
+      "why": "목록·비교·FAQ만 사용."
+    }
+  ],
+  "notes": [
+    "2026-12-23 템플릿 재구성: templitselec 'blog-howto'로 다시 쓰고 분량을 줄임. 원래 글은 research/post_before_template.json, 원래 AI 이미지는 research/old_images/ 에 보관.",
+    "이미지는 Pexels 검색 사진 4장으로 교체 (research/image_prompts.md).",
+    "img3 오른쪽 위에 시계 브랜드 간판이 작게 보여요 — 신경 쓰이면 교체하세요.",
+    "마일리지 전환 신청 방법·기한은 자료마다 달라 단정하지 않음 — 발행 전 대한항공 공식 공지 확인 권장."
+  ],
+  "agent": {
+    "job_id": "20261223-030930-6e9b",
+    "images_from": [
+      "pexels"
+    ]
+  },
+  "template": {
+    "id": "blog-howto",
+    "name": "하우투(방법) 글",
+    "why": "독자의 질문이 '그래서 내 마일리지·예약은 어떻게 하지?'라서, 할 일을 단계로 보여 주는 하우투가 가장 맞음."
+  }
+}
