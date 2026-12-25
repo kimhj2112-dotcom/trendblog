@@ -16,7 +16,11 @@ API
                      /api/script 에 "templates": [id, ...] (최대 3개)를 넣으면 에이전트가 그 템플릿을 참고해 글을 꾸민다
   POST /api/naver/fill  {"slug", "title", "segments"} → ego 브라우저로 네이버 글쓰기 채우기 (발행 전 멈춤)
   GET  /api/naver/status  자동 입력 진행 상황
+  GET  /api/post?slug=…   글 하나 + version (수정 탭이 읽는다)
+  POST /api/post/save     {"slug", "version", "post"} → 글 화면 '수정' 탭에서 고친 제목 · 내용 저장
+                          (이전 post.json 은 data/backups/<slug>/ 에 남기고, posts/index.json 을 다시 만든다)
 """
+import hashlib
 import json
 import os
 import re
@@ -29,7 +33,7 @@ import uuid
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 from common import INDEX_FILE, JOBS_FILE, ROOT, list_topics, read_json, write_json  # noqa: E402
@@ -318,6 +322,89 @@ def start_naver_fill(body):
     return 202, {"id": job["id"]}
 
 
+BACKUP_DIR = ROOT / "data" / "backups"
+BLOCK_TYPES = {"p", "h3", "image", "stat", "steps", "timeline", "compare", "list", "table", "quote", "callout"}
+POST_MAX_BYTES = 2_000_000
+post_lock = threading.Lock()
+
+
+def post_dir_of(slug):
+    slug = str(slug or "")
+    d = (ROOT / "posts" / slug).resolve()
+    if not slug or d.parent != (ROOT / "posts").resolve() or not (d / "post.json").is_file():
+        return None
+    return d
+
+
+def file_version(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]
+
+
+def get_post(slug):
+    d = post_dir_of(slug)
+    if not d:
+        return 404, {"error": f"없는 글입니다: {slug}"}
+    post = read_json(d / "post.json", None)
+    if post is None:
+        return 500, {"error": "post.json 을 읽지 못했습니다"}
+    return 200, {"post": post, "version": file_version(d / "post.json")}
+
+
+def check_post(post, d):
+    """수정 탭에서 온 글을 검사한다. 문제가 있으면 오류 문장, 없으면 None."""
+    if not isinstance(post, dict):
+        return "글 형식이 아닙니다"
+    if not str(post.get("title") or "").strip():
+        return "제목이 비어 있어요"
+    if not isinstance(post.get("sections"), list) or not post["sections"]:
+        return "본문 소제목(섹션)이 하나 이상 있어야 해요"
+    if not isinstance(post.get("summary", []), list):
+        return "3줄 요약 형식이 이상해요"
+
+    def img_ok(src):
+        if not src or str(src).startswith(("http://", "https://")):
+            return True
+        f = (d / str(src)).resolve()
+        return d in f.parents and f.is_file()
+
+    if isinstance(post.get("hero"), dict) and not img_ok(post["hero"].get("src")):
+        return f"대표 이미지 파일이 없어요: {post['hero'].get('src')}"
+    for si, sec in enumerate(post["sections"], 1):
+        if not isinstance(sec, dict) or not isinstance(sec.get("blocks", []), list):
+            return f"{si}번째 소제목 형식이 이상해요"
+        for bi, b in enumerate(sec.get("blocks") or [], 1):
+            if not isinstance(b, dict) or b.get("type") not in BLOCK_TYPES:
+                return f"{si}번째 소제목의 {bi}번째 블록: 모르는 종류예요 ({b.get('type') if isinstance(b, dict) else b})"
+            if b["type"] == "image" and not img_ok(b.get("src")):
+                return f"{si}번째 소제목의 {bi}번째 이미지 파일이 없어요: {b.get('src')}"
+    return None
+
+
+def save_post(body):
+    d = post_dir_of(body.get("slug"))
+    if not d:
+        return 404, {"error": f"없는 글입니다: {body.get('slug')}"}
+    post = body.get("post")
+    err = check_post(post, d)
+    if err:
+        return 400, {"error": err}
+    post["slug"] = d.name  # 폴더 이름과 같아야 한다 — 바꾸지 않는다
+    if len(json.dumps(post, ensure_ascii=False).encode("utf-8")) > POST_MAX_BYTES:
+        return 400, {"error": "글이 너무 커요"}
+    pj = d / "post.json"
+    with post_lock:
+        if body.get("version") and body["version"] != file_version(pj):
+            return 409, {"error": "그 사이에 이 글이 다른 곳에서 바뀌었어요. 새로고침한 뒤 다시 고쳐 주세요"}
+        bdir = BACKUP_DIR / d.name
+        bdir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(pj, bdir / (datetime.now().strftime("%Y%m%d-%H%M%S") + ".json"))
+        write_json(pj, post)
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "build_index.py")], capture_output=True,
+                           encoding="utf-8", errors="replace", cwd=str(ROOT / "tools"), timeout=60)
+    notes = [ln.strip()[2:] for ln in (r.stdout or "").splitlines() if ln.strip().startswith("- ") and d.name in ln]
+    return 200, {"ok": True, "version": file_version(pj), "notes": notes}
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=str(ROOT), **kw)
@@ -354,6 +441,9 @@ class Handler(SimpleHTTPRequestHandler):
                                         "platforms": PLATFORMS, "focus": FOCUS, "max_pick": TEMPLATE_MAX_PICK})
         if path == "/api/naver/status":
             return self.send_json(200, read_json(NAVER_STATUS, {}))
+        if path == "/api/post":
+            qs = parse_qs(urlparse(self.path).query)
+            return self.send_json(*get_post((qs.get("slug") or [""])[0]))
         # 비공개 폴더는 막는다
         if path.startswith(("/.git", "/data/", "/prompts/", "/tools/")) or path.endswith(".py"):
             return self.send_error(404)
@@ -361,7 +451,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
-        if path not in ("/api/write", "/api/script", "/api/naver/fill", "/api/templates", "/api/templates/delete"):
+        if path not in ("/api/write", "/api/script", "/api/naver/fill", "/api/templates", "/api/templates/delete",
+                        "/api/post/save"):
             return self.send_error(404)
         n = int(self.headers.get("Content-Length") or 0)
         try:
@@ -371,6 +462,8 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/naver/fill":
             code, data = start_naver_fill(body)
             return self.send_json(code, data)
+        if path == "/api/post/save":
+            return self.send_json(*save_post(body))
         if path == "/api/templates":
             return self.send_json(*add_template(body))
         if path == "/api/templates/delete":

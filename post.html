@@ -15,6 +15,28 @@
   </header>
 
   <main class="wrap">
+    <div class="tabs" role="tablist">
+      <button class="tab on" role="tab" data-tab="view" aria-selected="true">📖 글 보기</button>
+      <button class="tab" role="tab" data-tab="edit" aria-selected="false">✏️ 제목 · 내용 수정</button>
+    </div>
+    <section class="editor" id="editor" hidden>
+      <div class="ed-bar">
+        <div><b>제목 · 내용 수정</b> <span class="hint" id="edCount"></span></div>
+        <div class="ed-actions">
+          <button class="btn" data-ed="reset">되돌리기</button>
+          <button class="btn btn-save" data-ed="save">💾 저장</button>
+        </div>
+      </div>
+      <p class="hint">고친 뒤 <b>저장</b>을 누르면 <code>post.json</code>에 들어가고 글 보기 · 네이버 복사에도 바로 반영돼요. 저장 전 글은 <code>data/backups/</code>에 남아요. <code>**굵게**</code>는 그대로 쓸 수 있어요.</p>
+      <form id="edForm" autocomplete="off"></form>
+      <details class="ed-json">
+        <summary>고급 — post.json 직접 고치기 (문단 추가 · 삭제 · 순서 바꾸기)</summary>
+        <p class="hint">여기서 고치고 <b>JSON 적용</b>을 누르면 위 칸들이 새로 그려져요. 저장은 위의 💾 저장으로.</p>
+        <textarea id="edJson" spellcheck="false"></textarea>
+        <button class="btn" data-ed="json">JSON 적용</button>
+      </details>
+    </section>
+    <div id="viewPane">
     <div class="article-hero reveal" id="head"></div>
     <div class="hero-img reveal" id="heroImg"></div>
     <div class="layout">
@@ -38,6 +60,7 @@
         <div class="panel toc" id="toc"><h4>목차</h4></div>
         <div class="panel" id="sidePanel"></div>
       </aside>
+    </div>
     </div>
   </main>
   <footer>trendblog</footer>

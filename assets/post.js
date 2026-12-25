@@ -300,3 +300,152 @@ document.addEventListener("click", async (e) => {
   try { post = await (await fetch(base + "post.json", { cache: "no-store" })).json(); render(); }
   catch { $("#article").innerHTML = `<div class="empty">글을 찾지 못했어요: ${esc(slug)}</div>`; }
 })();
+
+// ---------- 탭: 글 보기 / 제목 · 내용 수정 ----------
+// 수정 탭은 post.json 을 칸마다 고치고 /api/post/save 로 저장한다 (저장 전 글은 서버가 data/backups/ 에 남김).
+let draft, version, dirty = false;
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+function showTab(name) {
+  document.querySelectorAll(".tab").forEach((t) => { const on = t.dataset.tab === name; t.classList.toggle("on", on); t.setAttribute("aria-selected", on); });
+  $("#viewPane").hidden = name !== "view";
+  $("#editor").hidden = name !== "edit";
+  if (name === "edit" && !draft) edLoad();
+  history.replaceState(null, "", name === "edit" ? "#edit" : location.pathname + location.search);
+}
+
+async function edLoad() {
+  $("#edForm").innerHTML = `<p class="hint">불러오는 중…</p>`;
+  const r = await fetch(`/api/post?slug=${encodeURIComponent(slug)}`, { cache: "no-store" });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { $("#edForm").innerHTML = `<div class="empty">${esc(j.error || "글을 불러오지 못했어요 (서버가 켜져 있나요?)")}</div>`; return; }
+  draft = j.post; version = j.version; dirty = false;
+  edRender();
+}
+
+// 칸 하나 = data-path (예: sections.0.blocks.2.text) + data-kind (text | lines | csv | table | num)
+const getAt = (o, path) => path.split(".").reduce((a, k) => (a == null ? a : a[k]), o);
+function setAt(o, path, v) {
+  const ks = path.split("."), last = ks.pop();
+  const t = ks.reduce((a, k, i) => (a[k] ??= /^\d+$/.test(ks[i + 1] ?? last) ? [] : {}), o);
+  t[last] = v;
+}
+const toLines = (v) => (v || []).join("\n");
+const fromLines = (s) => s.split("\n").map((x) => x.trim()).filter(Boolean);
+function fieldVal(kind, v) {
+  if (kind === "lines") return toLines(v);
+  if (kind === "csv") return (v || []).join(", ");
+  if (kind === "table") return (v || []).map((r) => r.join(" | ")).join("\n");
+  if (kind === "cells") return (v || []).join(" | ");
+  return v ?? "";
+}
+function parseVal(kind, s) {
+  if (kind === "lines") return fromLines(s);
+  if (kind === "csv") return s.split(/[,\n]/).map((x) => x.trim().replace(/^#/, "")).filter(Boolean);
+  if (kind === "table") return fromLines(s).map((r) => r.split("|").map((c) => c.trim()));
+  if (kind === "cells") return s.split("|").map((c) => c.trim());
+  if (kind === "num") return s.trim() !== "" && !isNaN(Number(s)) ? Number(s) : s;
+  return s;
+}
+
+function F(label, path, { kind = "text", area = false, rows = 3, hint = "" } = {}) {
+  const v = esc(fieldVal(kind, getAt(draft, path)));
+  const multi = area || kind === "lines" || kind === "table";
+  const box = multi ? `<textarea data-path="${path}" data-kind="${kind}" rows="${rows}">${v}</textarea>` : `<input data-path="${path}" data-kind="${kind}" value="${v}">`;
+  return `<label class="ed-f"><span>${label}${hint ? ` <small>${hint}</small>` : ""}</span>${box}</label>`;
+}
+
+const BLOCK_NAME = { p: "문단", h3: "작은 제목", image: "이미지", stat: "숫자", steps: "단계", timeline: "타임라인", compare: "비교", list: "목록", table: "표", quote: "인용", callout: "강조 상자" };
+function edBlock(b, P) {
+  const it = (k) => `${P}.items.${k}`;
+  switch (b.type) {
+    case "p": return F("문단", `${P}.text`, { area: true, rows: Math.min(10, Math.max(3, Math.ceil((b.text || "").length / 60))) });
+    case "h3": return F("작은 제목", `${P}.text`);
+    case "callout": return F("강조 상자", `${P}.text`, { area: true });
+    case "quote": return F("인용", `${P}.text`, { area: true }) + F("출처", `${P}.cite`);
+    case "list": return F("목록", `${P}.items`, { kind: "lines", rows: Math.max(3, (b.items || []).length + 1), hint: "한 줄에 하나" });
+    case "image": return `<div class="ed-img"><img src="${esc(src(b.src))}" alt=""><div>${F("사진 설명(캡션)", `${P}.caption`)}${F("대체 글(alt)", `${P}.alt`)}${b.analysis ? F("이미지에서 볼 것", `${P}.analysis`, { kind: "lines", hint: "한 줄에 하나" }) : ""}</div></div>`;
+    case "steps": return (b.items || []).map((_, k) => `<div class="ed-row">${F(`${k + 1}단계 제목`, `${it(k)}.title`)}${F("설명", `${it(k)}.text`, { area: true, rows: 2 })}</div>`).join("");
+    case "timeline": return (b.items || []).map((_, k) => `<div class="ed-row three">${F("시점", `${it(k)}.time`)}${F("제목", `${it(k)}.title`)}${F("설명", `${it(k)}.text`, { area: true, rows: 2 })}</div>`).join("");
+    case "stat": return (b.items || []).map((_, k) => `<div class="ed-row three">${F("숫자", `${it(k)}.value`, { kind: "num" })}${F("단위", `${it(k)}.suffix`)}${F("설명", `${it(k)}.label`)}</div>`).join("");
+    case "compare": return `<div class="ed-row">${F("왼쪽 제목", `${P}.left.title`)}${F("오른쪽 제목", `${P}.right.title`)}${F("왼쪽 항목", `${P}.left.items`, { kind: "lines", hint: "한 줄에 하나" })}${F("오른쪽 항목", `${P}.right.items`, { kind: "lines", hint: "한 줄에 하나" })}</div>`;
+    case "table": return F("머리줄", `${P}.headers`, { kind: "cells", hint: "칸은 | 로 나눔" }) + F("내용", `${P}.rows`, { kind: "table", rows: Math.max(3, (b.rows || []).length + 1), hint: "한 줄 = 한 행, 칸은 |" });
+    default: return `<p class="hint">이 블록(${esc(b.type)})은 아래 ‘고급’에서 고쳐 주세요.</p>`;
+  }
+}
+
+function edRender() {
+  let h = `<fieldset class="ed-group"><legend>제목</legend>${F("제목", "title")}${F("부제", "subtitle")}${F("분류", "category")}</fieldset>`;
+  h += `<fieldset class="ed-group"><legend>3줄 요약</legend>${F("요약", "summary", { kind: "lines", hint: "한 줄에 하나" })}</fieldset>`;
+  if (draft.hero?.src) h += `<fieldset class="ed-group"><legend>대표 이미지</legend><div class="ed-img"><img src="${esc(src(draft.hero.src))}" alt=""><div>${F("사진 설명(캡션)", "hero.caption")}${F("대체 글(alt)", "hero.alt")}</div></div></fieldset>`;
+  (draft.sections || []).forEach((sec, i) => {
+    h += `<fieldset class="ed-group" id="ed-s${i}"><legend>본문 ${i + 1}</legend>${F("소제목", `sections.${i}.heading`)}`;
+    (sec.blocks || []).forEach((b, k) => { h += `<div class="ed-block"><div class="ed-tag">${BLOCK_NAME[b.type] || esc(b.type)}</div>${edBlock(b, `sections.${i}.blocks.${k}`)}</div>`; });
+    h += `</fieldset>`;
+  });
+  if (draft.faq?.length) h += `<fieldset class="ed-group"><legend>자주 묻는 질문</legend>${draft.faq.map((_, k) => `<div class="ed-row">${F(`Q${k + 1}`, `faq.${k}.q`)}${F("답", `faq.${k}.a`, { area: true, rows: 2 })}</div>`).join("")}</fieldset>`;
+  h += `<fieldset class="ed-group"><legend>마무리 · 태그</legend>${F("마무리 문장", "cta", { area: true, rows: 2 })}${F("해시태그", "hashtags", { kind: "csv", hint: "쉼표로 나눔" })}</fieldset>`;
+  h += `<fieldset class="ed-group"><legend>검색 노출</legend>${F("구글 제목", "seo.google_title", { hint: "60자 이내" })}${F("검색 설명", "seo.meta_description", { area: true, rows: 2, hint: "150자 이내" })}</fieldset>`;
+  $("#edForm").innerHTML = h;
+  $("#edJson").value = JSON.stringify(draft, null, 2);
+  edCount();
+}
+
+// 글자 수 (공백 제외) — tools/build_index.py 의 셈과 같게: 요약 + 소제목 + 블록(이미지 설명 포함) + FAQ
+function textLen(v) {
+  if (typeof v === "string") return v.replace(/\s/g, "").length;
+  if (Array.isArray(v)) return v.reduce((a, x) => a + textLen(x), 0);
+  if (v && typeof v === "object") return Object.entries(v).reduce((a, [k, x]) => a + (["type", "src", "alt", "tone", "ordered", "value", "suffix"].includes(k) ? 0 : textLen(x)), 0);
+  return 0;
+}
+function edCount() {
+  const secs = draft.sections || [];
+  const n = textLen(secs.map((s) => s.heading || "")) + textLen(secs.flatMap((s) => s.blocks || [])) + textLen(draft.summary) + textLen(draft.faq);
+  const el = $("#edCount");
+  el.textContent = `· 글 전체 ${n.toLocaleString()}자 (권장 1,500~2,500)${dirty ? " · 저장 안 됨" : ""}`;
+  el.classList.toggle("warn", n < 1500 || n > 2500);
+}
+
+document.addEventListener("input", (e) => {
+  const f = e.target.closest("[data-path]");
+  if (!f || !draft) return;
+  setAt(draft, f.dataset.path, parseVal(f.dataset.kind, f.value));
+  dirty = true;
+  $("#edJson").value = JSON.stringify(draft, null, 2);
+  edCount();
+});
+
+async function edSave() {
+  const btn = document.querySelector('[data-ed="save"]');
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/post/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, version, post: draft }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { toast(j.error || "저장하지 못했어요"); return; }
+    dirty = false;
+    sessionStorage.setItem("trendblog:saved", j.notes?.length ? `저장했어요 — ${j.notes.join(" / ")}` : "저장했어요");
+    location.replace(location.pathname + location.search); // 글 보기로 새로 그린다
+  } catch { toast("저장하지 못했어요 (서버가 켜져 있나요?)"); }
+  finally { btn.disabled = false; }
+}
+
+document.addEventListener("click", (e) => {
+  const tab = e.target.closest("[data-tab]");
+  if (tab) { showTab(tab.dataset.tab); return; }
+  const a = e.target.closest("[data-ed]")?.dataset.ed;
+  if (!a) return;
+  e.preventDefault();
+  if (a === "save" && draft) edSave();
+  if (a === "reset" && draft && (!dirty || confirm("고친 내용을 버리고 저장된 글로 되돌릴까요?"))) edLoad();
+  if (a === "json") {
+    try { draft = JSON.parse($("#edJson").value); dirty = true; edRender(); toast("JSON 적용됨 — 💾 저장을 눌러야 저장돼요"); }
+    catch (err) { toast(`JSON 오류: ${err.message}`); }
+  }
+});
+addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+(() => {
+  const msg = sessionStorage.getItem("trendblog:saved");
+  if (msg) { sessionStorage.removeItem("trendblog:saved"); setTimeout(() => toast(msg), 300); }
+  if (location.hash === "#edit") showTab("edit");
+})();
