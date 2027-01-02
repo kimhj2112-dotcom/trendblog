@@ -2,6 +2,9 @@
 
 **글작성** 버튼 한 번 → Paseo가 Claude 에이전트를 실행 → Drive `trendblog`에서 가장 흥미로운 주제를 골라 → 제미나이 웹검색·최신 블로그 유형 조사 → ChatGPT·제미나이 이미지 → Claude가 이미지와 본문을 분석해 다시 쓰고 → 사이트에 모션그래픽 글로 등록. 완성된 글은 네이버·구글 블로그로 복사해서 옮긴다.
 
+## 주제만 넣고 글쓰기 (메인 화면 맨 위)
+주제 한 줄(4~300자)을 넣고 **✨ 이 주제로 글작성** → Claude가 웹검색으로 재료를 모으고 → 제미나이 · SNS 확인 → 사진 → 글 → 평가 → 등록까지 혼자 한다. Drive 재료는 쓰지 않는다. "5곳", "순위", "선정 이유"처럼 주제에 적은 조건을 지킨다. 지시서는 `prompts/write_from_topic.md` (`/api/topic`).
+
 ## 대본으로 글쓰기 (메인 화면 폼)
 대본(유튜브·쇼츠 대본, 블로그 초안)을 붙여 넣고 **📝 대본으로 글작성** → Claude가 대본을 뼈대로 삼고, 장면마다 ChatGPT·제미나이에서 이미지를 받아(각 0~4장) 블로그 글로 다시 쓴다. 이미지는 글마다 최소 4장이고, ChatGPT 사용량이 끝나면 메타 AI(생성) 또는 Pexels(실사 사진)로 대신 받는다 (`docs/WRITING_RULES.md` 4-1절). 제미나이 웹검색 사실 확인은 체크로 켜고 끈다. 대본은 `data/scripts/<작업ID>.md`에 저장되고 지시서는 `prompts/write_from_script.md` (`/api/script`). 입력 중인 대본은 브라우저에 임시 저장된다.
 
@@ -24,6 +27,7 @@ index.html / post.html     메인(글작성 버튼·진행 상황·재료) / 글
 assets/                    style.css, app.js, post.js
 server.py                  정적 서버 + API (/api/write → paseo run)
 prompts/write_post.md      에이전트 작업 지시서 ← 흐름을 바꾸려면 여기를 고친다
+prompts/write_from_topic.md   주제만 넣고 글쓰기 지시서
 prompts/write_from_script.md  대본으로 글쓰기 지시서
 docs/WRITING_RULES.md      글작성 규칙 (skillallabout 레시피 + 옵시디언 대본규칙·AI제작 4원칙)
 docs/POST_SCHEMA.md        post.json 형식

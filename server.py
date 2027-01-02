@@ -8,6 +8,7 @@ API
   GET  /api/posts    posts/index.json
   GET  /api/jobs     글작성 작업 목록 (+ Paseo 에이전트 상태)
   POST /api/write    {"topic": "폴더이름" | null, "force": false} → Paseo로 Claude 글작성 에이전트 실행
+  POST /api/topic    {"subject": "주제 한 줄", "force": false} → 주제만으로 조사부터 글까지 쓰는 에이전트 실행
   POST /api/script   {"script", "title", "category", "memo", "chatgpt": n, "gemini": n, "research": bool, "force"}
                      → 대본을 data/scripts/ 에 저장하고, 대본 기반 글작성 에이전트 실행 (이미지: ChatGPT·제미나이)
   GET  /api/templates         참고 템플릿 목록 (data/templates.json)
@@ -45,6 +46,8 @@ PROVIDER = os.environ.get("TRENDBLOG_PROVIDER", "claude")
 MODE = os.environ.get("TRENDBLOG_MODE", "")
 PROMPT_FILE = ROOT / "prompts" / "write_post.md"
 SCRIPT_PROMPT_FILE = ROOT / "prompts" / "write_from_script.md"
+SUBJECT_PROMPT_FILE = ROOT / "prompts" / "write_from_topic.md"
+SUBJECT_MIN, SUBJECT_MAX = 4, 300  # 주제 한 줄 글자수
 
 
 # 에이전트가 쓸 브라우저 — 윈도우 노트북은 ego 브라우저, 리눅스 PC는 Claude in Chrome.
@@ -274,6 +277,23 @@ def start_script_job(body):
                        "templates": [t["id"] for t in picked]})
 
 
+def start_subject_job(body):
+    """사용자가 넣은 주제 한 줄로 글작성 (Drive 재료 없이 웹검색부터)."""
+    raw = body.get("subject")
+    subject = " ".join(raw.split()) if isinstance(raw, str) else ""
+    if len(subject) < SUBJECT_MIN:
+        return 400, {"error": f"주제를 {SUBJECT_MIN}자 이상 적어 주세요"}
+    if len(subject) > SUBJECT_MAX:
+        return 400, {"error": f"주제가 너무 길어요 ({SUBJECT_MAX}자까지) — 긴 글은 '대본으로 글쓰기'에 넣어 주세요"}
+    job_id = new_job_id()
+    prompt = (pick_browser(SUBJECT_PROMPT_FILE.read_text(encoding="utf-8"))
+              .replace("{{JOB_ID}}", job_id)
+              .replace("{{DATE}}", datetime.now().strftime("%Y-%m-%d"))
+              .replace("{{SUBJECT}}", subject))
+    return launch_job(job_id, prompt, f"주제 · {one_line(subject, 40)}", bool(body.get("force")),
+                      {"kind": "topic", "topic": subject})
+
+
 NAVER_JOB = ROOT / "data" / "naver_fill.json"
 NAVER_STATUS = ROOT / "data" / "naver_fill_status.json"
 NAVER_SCRIPT = ROOT / "tools" / "naver_fill.mjs"
@@ -451,7 +471,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
-        if path not in ("/api/write", "/api/script", "/api/naver/fill", "/api/templates", "/api/templates/delete",
+        if path not in ("/api/write", "/api/topic", "/api/script", "/api/naver/fill", "/api/templates", "/api/templates/delete",
                         "/api/post/save"):
             return self.send_error(404)
         n = int(self.headers.get("Content-Length") or 0)
@@ -468,6 +488,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(*add_template(body))
         if path == "/api/templates/delete":
             return self.send_json(*delete_template(body))
+        if path == "/api/topic":
+            return self.send_json(*start_subject_job(body))
         if path == "/api/script":
             code, data = start_script_job(body)
             return self.send_json(code, data)

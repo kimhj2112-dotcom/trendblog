@@ -64,7 +64,7 @@ function jobHtml(j) {
 
 let lastDone = new Set();
 async function loadJobs() {
-  if (!serverOk) { $("#writeHint").textContent = "서버 없이 열려 있어요 — start.bat 으로 실행하면 글작성이 켜집니다"; $("#btnWrite").disabled = true; $("#btnScript").disabled = true; return; }
+  if (!serverOk) { $("#writeHint").textContent = "서버 없이 열려 있어요 — start.bat 으로 실행하면 글작성이 켜집니다"; $("#btnWrite").disabled = true; $("#btnScript").disabled = true; $("#btnSubject").disabled = true; return; }
   const { jobs } = await api("api/jobs");
   // 진행 중인 작업만 표시 (완료·실패·멈춘 작업은 숨김)
   const recent = jobs.filter((j) => ACTIVE.has(j.status) && !j.stale);
@@ -88,6 +88,24 @@ async function write(topic, force = false) {
     toast(`실패: ${e.message}`);
   } finally { btn.disabled = false; loadJobs(); }
 }
+
+// 주제만 넣고 글쓰기 (시작에 실패하면 넣은 주제는 그대로 남는다)
+async function submitSubject(force = false) {
+  const input = $("#subject"), btn = $("#btnSubject");
+  const subject = input.value.trim();
+  if (subject.length < 4) return toast("주제를 4자 이상 적어 주세요");
+  btn.disabled = true;
+  try {
+    const job = await api("api/topic", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subject, force }) });
+    toast(`이 주제로 글작성을 시작했어요 (${(job.agent_id || "").slice(0, 7)})`);
+    input.value = "";
+  } catch (e) {
+    if (e.status === 409 && confirm("이미 진행 중인 글작성이 있어요. 하나 더 시작할까요?")) return submitSubject(true);
+    if (e.status === 404) return toast("서버가 옛 버전이에요 — 서버를 껐다 켜 주세요");
+    toast(`실패: ${e.message}`);
+  } finally { btn.disabled = false; loadJobs(); }
+}
+$("#subjectForm").addEventListener("submit", (e) => { e.preventDefault(); submitSubject(); });
 
 // 대본으로 글쓰기 폼 (입력 중인 대본은 브라우저에 임시 저장)
 const form = $("#scriptForm");
